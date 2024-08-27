@@ -57,7 +57,6 @@ class MODULE():
         self.pathlist = pathlist
         self.rect = pygame.Rect(self.xpos,self.ypos,self.wid,self.hei)
         blocklist[self.y_coord][self.x_coord].mark = True
-        #blocklist[self.y_coord][self.x_coord].col = (250,50,50)
         if blocklist[self.y_coord][self.x_coord].state == 3:
             complete_path(self.pathlist)
         else:
