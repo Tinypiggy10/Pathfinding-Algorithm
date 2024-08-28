@@ -100,9 +100,3 @@ def findpath(blocklist,starts:list,ends:list,corners:bool):
         modulelist = propagate(blocklist,modulelist,corners)
         solved, pathlist = mark_blocks(blocklist,modulelist,solved,pathlist)
     return pathlist
-
-
-"""
-Note
-Seperate the function of creating a module and marking each square; intergrate the win-check function into the mark function.
-"""
