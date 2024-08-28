@@ -10,14 +10,11 @@ class MODULE():
         self.ycoord = ycoord
         self.pathlist = pathlist
 
-def create_blocks(blocklist,blocks):
-    for block in blocks: #each 'block' is actually just a coordinate pair (i.e.(12,34))
-        if blocklist.get(block[0]) == None:
-            blocklist.update({block[0]:{}})
-        x = blocklist.get(block[0])
-        if x.get(block[1]) == None:
-            x.update({block[1]:BLOCK()})
-    return blocklist
+def clean_map(blocklist):
+    for row in blocklist:
+        for block in blocklist[row]:
+            blocklist[row][block].mark = False
+            blocklist[row][block].state = 1
 
 def set_points(blocklist,starts,ends):
     for item in starts:
@@ -49,7 +46,6 @@ def propagate(blocklist,modulelist,corners):
             directions.append((x-1,y+1))
             directions.append((x-1,y-1))
         for direct in directions:
-            #print(direct)
             x,y = direct
             if blocklist.get(x) != None:
                 if blocklist[x].get(y) != None:
@@ -59,12 +55,10 @@ def propagate(blocklist,modulelist,corners):
     return modulelist
 
 def return_solved(modulelist,solved,x,y,pathlist):
-    print('solved')
     for item in modulelist:
         if item.xcoord == x:
             if item.ycoord == y:
                 pathlist = item.pathlist
-                print(item.xcoord,item.ycoord,pathlist)
     solved = True
     return solved, pathlist
 
@@ -84,20 +78,27 @@ def mark_blocks(blocklist,modulelist,solved,pathlist):
     solved, pathlist = check_solve(blocklist,modulelist,solved,pathlist)
     return solved, pathlist
 
-def findpath(blocks:list,starts:list,ends:list,corners:bool):
-    blocklist = {}
+def create_map(blocks:list):
+    blockmap = {}
+    for block in blocks: #each 'block' is actually just a coordinate pair (i.e.(12,34))
+        if blockmap.get(block[0]) == None:
+            blockmap.update({block[0]:{}})
+        x = blockmap.get(block[0])
+        if x.get(block[1]) == None:
+            x.update({block[1]:BLOCK()})
+    return blockmap
+
+def findpath(blocklist,starts:list,ends:list,corners:bool):
     modulelist = []
     pathlist = None
     solved = False
-    create_blocks(blocklist,blocks)
+    clean_map(blocklist)
     set_points(blocklist,starts,ends)
     spawn_modules(blocklist,modulelist)
     mark_blocks(blocklist,modulelist,solved,pathlist)
     while solved == False:
         modulelist = propagate(blocklist,modulelist,corners)
         solved, pathlist = mark_blocks(blocklist,modulelist,solved,pathlist)
-        print('looping')
-    print('successful output')
     return pathlist
 
 
