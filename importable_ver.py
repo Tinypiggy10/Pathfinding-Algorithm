@@ -1,3 +1,4 @@
+import copy
 class BLOCK():
     def __init__(self):
         self.state = 1
@@ -32,35 +33,73 @@ def spawn_modules(blocklist,modulelist):
                 modulelist.append(MODULE(x,y,[]))
     return modulelist
 
-def propagate(blocklist,modulelist,newmodulelist):
-    pass
+def propagate(blocklist,modulelist,corners):
+    newmodulelist = []
+    for module in modulelist:
+        x = module.xcoord
+        y = module.ycoord
+        directions = []
+        directions.append((x+1,y))
+        directions.append((x-1,y))
+        directions.append((x,y+1))
+        directions.append((x,y-1))
+        if corners == True:
+            directions.append((x+1,y+1))
+            directions.append((x+1,y-1))
+            directions.append((x-1,y+1))
+            directions.append((x-1,y-1))
+        for direct in directions:
+            #print(direct)
+            x,y = direct
+            if blocklist.get(x) != None:
+                if blocklist[x].get(y) != None:
+                    if blocklist[x][y].mark != True:
+                        newmodulelist.append(MODULE(x,y,copy.deepcopy(module.pathlist)))
+    modulelist = newmodulelist
+    return modulelist
 
-def check_solve():
-    pass
+def return_solved(modulelist,solved,x,y,pathlist):
+    print('solved')
+    for item in modulelist:
+        if item.xcoord == x:
+            if item.ycoord == y:
+                pathlist = item.pathlist
+                print(item.xcoord,item.ycoord,pathlist)
+    solved = True
+    return solved, pathlist
 
-def mark_blocks():
-    check_solve()
-    pass
+def check_solve(blocklist,modulelist,solved,pathlist):
+    for x in blocklist:
+        for y in blocklist[x]:
+            if blocklist[x][y].state == 3:
+                if blocklist[x][y].mark == True:
+                    solved, pathlist = return_solved(modulelist,solved,x,y,pathlist)
+    return solved, pathlist
+
+def mark_blocks(blocklist,modulelist,solved,pathlist):
+    for item in modulelist:
+        x,y = item.xcoord,item.ycoord
+        blocklist[x][y].mark = True
+        item.pathlist.append((x,y))
+    solved, pathlist = check_solve(blocklist,modulelist,solved,pathlist)
+    return solved, pathlist
 
 def findpath(blocks:list,starts:list,ends:list,corners:bool):
     blocklist = {}
     modulelist = []
-    newmodulelist = []
+    pathlist = None
     solved = False
     create_blocks(blocklist,blocks)
     set_points(blocklist,starts,ends)
     spawn_modules(blocklist,modulelist)
-    mark_blocks()
+    mark_blocks(blocklist,modulelist,solved,pathlist)
     while solved == False:
-        propagate(blocklist,modulelist,newmodulelist)
-        mark_blocks()
+        modulelist = propagate(blocklist,modulelist,corners)
+        solved, pathlist = mark_blocks(blocklist,modulelist,solved,pathlist)
+        print('looping')
+    print('successful output')
+    return pathlist
 
-    #debug printing
-    for item in modulelist:
-        pass
-    for item in blocklist.values():
-        for i in item.values():
-            pass
 
 """
 Note
