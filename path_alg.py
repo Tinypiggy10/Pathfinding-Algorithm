@@ -28,6 +28,7 @@ def spawn_modules(blocklist,modulelist):
         for y in blocklist[x]:
             if blocklist[x][y].state == 2:
                 modulelist.append(MODULE(x,y,[]))
+                blocklist[x][y].mark = True
     return modulelist
 
 def propagate(blocklist,modulelist,corners):
@@ -50,7 +51,10 @@ def propagate(blocklist,modulelist,corners):
             if blocklist.get(x) != None:
                 if blocklist[x].get(y) != None:
                     if blocklist[x][y].mark != True:
+                        module.pathlist.append((x,y))
+                        blocklist[x][y].mark = True
                         newmodulelist.append(MODULE(x,y,copy.deepcopy(module.pathlist)))
+                        #add an individual block mark function
     modulelist = newmodulelist
     return modulelist
 
@@ -70,13 +74,10 @@ def check_solve(blocklist,modulelist,solved,pathlist):
                     solved, pathlist = return_solved(modulelist,solved,x,y,pathlist)
     return solved, pathlist
 
-def mark_blocks(blocklist,modulelist,solved,pathlist):
-    for item in modulelist:
-        x,y = item.xcoord,item.ycoord
-        blocklist[x][y].mark = True
-        item.pathlist.append((x,y))
-    solved, pathlist = check_solve(blocklist,modulelist,solved,pathlist)
-    return solved, pathlist
+def debug_print(blocklist,modulelist):
+    for module in modulelist:
+        print(module.xcoord,module.ycoord)
+    print(len(modulelist))
 
 def map(blocks:list):
     blockmap = {}
@@ -95,8 +96,9 @@ def path(blocklist,starts:list,ends:list,corners:bool):
     clean_map(blocklist)
     set_points(blocklist,starts,ends)
     spawn_modules(blocklist,modulelist)
-    mark_blocks(blocklist,modulelist,solved,pathlist)
+    check_solve(blocklist,modulelist,solved,pathlist)
     while solved == False:
         modulelist = propagate(blocklist,modulelist,corners)
-        solved, pathlist = mark_blocks(blocklist,modulelist,solved,pathlist)
+        solved, pathlist = check_solve(blocklist,modulelist,solved,pathlist)
+        #debug_print(blocklist,modulelist)
     return pathlist
