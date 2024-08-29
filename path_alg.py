@@ -78,7 +78,7 @@ def mark_blocks(blocklist,modulelist,solved,pathlist):
     solved, pathlist = check_solve(blocklist,modulelist,solved,pathlist)
     return solved, pathlist
 
-def create_map(blocks:list):
+def map(blocks:list):
     blockmap = {}
     for block in blocks: #each 'block' is actually just a coordinate pair (i.e.(12,34))
         if blockmap.get(block[0]) == None:
@@ -88,7 +88,7 @@ def create_map(blocks:list):
             x.update({block[1]:BLOCK()})
     return blockmap
 
-def findpath(blocklist,starts:list,ends:list,corners:bool):
+def path(blocklist,starts:list,ends:list,corners:bool):
     modulelist = []
     pathlist = None
     solved = False
